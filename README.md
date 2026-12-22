@@ -7,6 +7,10 @@ you already have on disk. No cloud SIEM account, no Sentinel/Defender
 subscription, no rules uploaded anywhere. Point it at a log file, get a ranked
 list of findings.
 
+**Topics:** `ai-agent-security` · `ai-agents` · `agentic-attack` ·
+`threat-detection` · `detection-rules` · `sigma-rules` · `log-analysis` ·
+`blue-team` · `llm-security`
+
 ```
 python -m src.scanner --log examples/nginx-attack.log --format nginx
 python -m src.scanner --log examples/events.jsonl --format jsonl --json findings.json
