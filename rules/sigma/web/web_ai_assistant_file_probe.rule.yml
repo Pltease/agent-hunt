@@ -1,0 +1,47 @@
+id: db776558-1bca-5ae6-abc9-be4454830251
+kind: base
+title: AI Assistant Credential or MCP Configuration File Requested From a Web Server
+description: 'Detects a request at the web root for a file an AI coding assistant
+  keeps in a home or project folder: Claude Code''s
+
+  OAuth tokens (.credentials.json) and local settings, and the MCP client configuration
+  of Claude Code, Cursor and
+
+  VS Code, which names the MCP servers a developer uses and often holds their tokens.
+  SANS ISC found scanners asking a
+
+  small web host for these paths in July 2026, next to probes for MCP servers and
+  model endpoints. The files reach a
+
+  web root when a home or project folder is published by mistake. A request says someone
+  looked. A 200 answer with a
+
+  small JSON body means the file was read: rotate what it holds.'
+level: medium
+status: experimental
+tags:
+- attack.reconnaissance
+- attack.t1595.003
+- attack.credential-access
+- attack.t1552.001
+logsource:
+  category: webserver
+source: ThreatDefence/agentic-attack-detections
+detection:
+  selections:
+  - name: selection
+    alternatives:
+    - - field: cs-uri-stem
+        modifier: exact
+        values:
+        - /.claude/.credentials.json
+        - /.config/claude/.credentials.json
+        - /.claude/settings.json
+        - /.claude/settings.local.json
+        - /.claude/mcp.json
+        - /.mcp.json
+        - /.cursor/mcp.json
+        - /.cursor/mcp_config.json
+        - /.vscode/mcp.json
+        - /.mcp/config.json
+  condition: selection

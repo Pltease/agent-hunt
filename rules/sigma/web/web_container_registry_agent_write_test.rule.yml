@@ -1,0 +1,70 @@
+id: 5d869fd4-60e2-5f21-a676-2ddb7b511c66
+kind: base
+title: Attack Agent Write Test on a Container Registry
+description: 'Detects an image pushed to a container registry under a repository named
+  after an attack agent or a write test:
+
+  artex-i<issue id>, hermes-h<id>-writecheck, csai-push-probe, xalgorix-pwn, the gh0st/
+  and fsociety/ namespaces, or
+
+  names that hold writecheck, push-probe or pwned. Agents that find a registry open
+  to pushes prove it by pushing a
+
+  small image, and they name it after themselves. Open registries on the internet
+  carry these names by the hundred.
+
+  A push can be followed by a poisoned copy of one of your own images, so check what
+  else that source pushed.'
+level: high
+status: experimental
+tags:
+- attack.initial-access
+- attack.t1190
+- attack.persistence
+- attack.t1525
+logsource:
+  category: webserver
+source: ThreatDefence/agentic-attack-detections
+detection:
+  selections:
+  - name: selection_push
+    alternatives:
+    - - field: cs-method
+        modifier: exact
+        values:
+        - PUT
+      - field: cs-uri-stem
+        modifier: startswith
+        values:
+        - /v2/
+      - field: cs-uri-stem
+        modifier: contains
+        values:
+        - /manifests/
+  - name: selection_names
+    alternatives:
+    - - field: cs-uri-stem
+        modifier: contains
+        values:
+        - writecheck
+        - write-check
+        - push-probe
+        - push-poc
+        - push-test
+        - pwned
+        - hijack-canary
+        - regscan-probe
+        - probe-write-test
+        - /gh0st/
+        - /gh0st-
+        - /fsociety/
+        - /csai-
+        - /cyberstrike-probe
+        - /xalgorix-
+  - name: selection_ids
+    alternatives:
+    - - field: cs-uri-stem
+        modifier: re
+        values:
+        - /(artex[-_](i\d|probe|push|poc|rce|test|exploit|retest)|ptx-i\d|hermes-h\d)
+  condition: selection_push and (selection_names or selection_ids)

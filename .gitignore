@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+_pip_tmp/
+_pylib/
+_test_tmp/
+_upstream_sigma/
+_convert_report.json
+findings.json
+report.html
+.venv/

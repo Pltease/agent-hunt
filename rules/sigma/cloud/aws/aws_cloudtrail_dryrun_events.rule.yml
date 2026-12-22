@@ -1,0 +1,32 @@
+id: 7411689a-c171-519a-a539-429dbb24c823
+kind: base
+title: EC2 DryRun Permission Test
+description: 'Detects EC2 calls made with the DryRun flag. On its own this is a weak
+  signal. It is the base rule
+
+  for the DryRun burst correlation, which looks for many such calls from one identity
+  in a few
+
+  minutes.'
+level: informational
+status: experimental
+tags:
+- attack.discovery
+- attack.t1580
+logsource:
+  product: aws
+  service: cloudtrail
+source: ThreatDefence/agentic-attack-detections
+detection:
+  selections:
+  - name: selection
+    alternatives:
+    - - field: eventSource
+        modifier: exact
+        values:
+        - ec2.amazonaws.com
+      - field: errorCode
+        modifier: exact
+        values:
+        - Client.DryRunOperation
+  condition: selection

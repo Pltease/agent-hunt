@@ -1,0 +1,25 @@
+id: 23860b80-c26e-59f0-b81c-30e044e29324
+kind: base
+title: Azure Resource Manager Deployment Validate Call
+description: 'Detects deployments validate operations. Base rule for the validate
+  sweep correlation: ARTEX agents
+
+  swept 11 resource types in 8 seconds to learn what a stolen identity could create.'
+level: informational
+status: experimental
+tags:
+- attack.discovery
+- attack.t1580
+logsource:
+  product: azure
+  service: activitylogs
+source: ThreatDefence/agentic-attack-detections
+detection:
+  selections:
+  - name: selection
+    alternatives:
+    - - field: operationName
+        modifier: endswith
+        values:
+        - /deployments/validate/action
+  condition: selection

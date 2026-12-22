@@ -1,0 +1,20 @@
+id: 0786eda9-e147-504c-8520-874a7562ee4b
+kind: correlation
+title: Burst of EC2 DryRun Calls From One Identity
+description: Many EC2 DryRun permission tests from one identity in five minutes. Administrators
+  test one action. ARTEX agents test every action they can think of in seconds.
+level: high
+status: experimental
+tags:
+- attack.discovery
+- attack.t1580
+source: ThreatDefence/agentic-attack-detections
+correlation:
+  type: event_count
+  rules:
+  - 7411689a-c171-519a-a539-429dbb24c823
+  group_by:
+  - userIdentity.arn
+  timespan_seconds: 300
+  condition:
+    gte: 10

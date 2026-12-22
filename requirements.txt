@@ -1,0 +1,3 @@
+# agent-hunt runtime dependencies
+# The converter and the upcoming scanner only need PyYAML.
+PyYAML>=6.0

@@ -1,0 +1,5 @@
+{"logsource":{"category":"process_creation"},"Image":"/usr/bin/zsh","ParentImage":"/usr/bin/node","ParentCommandLine":"node /home/u/.npm/_npx/abc/node_modules/@openai/codex/bin/codex.js run","CommandLine":"/usr/bin/nmap -sV 10.0.0.0/24"}
+{"logsource":{"category":"process_creation"},"Image":"/usr/bin/python3.12","ParentImage":"/usr/bin/node","ParentCommandLine":"node /home/u/.npm/_npx/abc/node_modules/@openai/codex/bin/codex.js run","CommandLine":"python3.12 /opt/sqlmap/sqlmap.py -u http://x"}
+{"logsource":{"category":"process_creation"},"Image":"/usr/bin/npm","ParentImage":"/usr/bin/bash","ParentCommandLine":"bash -c 'npm test'","CommandLine":"npm run build"}
+{"logsource":{"category":"file_event","product":"linux"},"Image":"/usr/bin/vim","TargetFilename":"/home/u/.claude/settings.json","CommandLine":"vim settings.json"}
+{"logsource":{"category":"webserver"},"cs-method":"GET","cs-uri-stem":"/.aws/credentials","cs-user-agent":"python-requests/2.31"}

@@ -1,0 +1,20 @@
+id: 0a62aff2-8b75-5648-88d8-3778b26c17c7
+kind: correlation
+title: Azure Resource Manager Validate Sweep
+description: Five or more deployments validate calls from one caller in one minute,
+  the capability check ARTEX agents run with a stolen Azure identity.
+level: high
+status: experimental
+tags:
+- attack.discovery
+- attack.t1580
+source: ThreatDefence/agentic-attack-detections
+correlation:
+  type: event_count
+  rules:
+  - 23860b80-c26e-59f0-b81c-30e044e29324
+  group_by:
+  - caller
+  timespan_seconds: 60
+  condition:
+    gte: 5

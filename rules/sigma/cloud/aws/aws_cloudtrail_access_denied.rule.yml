@@ -1,0 +1,28 @@
+id: b0405c56-6546-5465-8f63-bda6bf3ece54
+kind: base
+title: AWS API Call Denied
+description: 'Detects denied AWS API calls. It is the base rule for the access denied
+  sweep correlation, which
+
+  finds a new identity trying every discovery call it can think of.'
+level: informational
+status: experimental
+tags:
+- attack.discovery
+- attack.t1580
+logsource:
+  product: aws
+  service: cloudtrail
+source: ThreatDefence/agentic-attack-detections
+detection:
+  selections:
+  - name: selection
+    alternatives:
+    - - field: errorCode
+        modifier: exact
+        values:
+        - AccessDenied
+        - AccessDeniedException
+        - UnauthorizedOperation
+        - Client.UnauthorizedOperation
+  condition: selection

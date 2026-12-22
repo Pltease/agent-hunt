@@ -1,0 +1,25 @@
+# Third-party notices
+
+This project redistributes and adapts work from third parties. The MIT
+license in `LICENSE` covers this project's own code. The upstream notices are
+reproduced below and must be kept in every redistribution.
+
+## ThreatDefence/agentic-attack-detections
+
+- Upstream: https://github.com/ThreatDefence/agentic-attack-detections
+- License: MIT
+- Copyright: Copyright (c) 2026 ThreatDefence Pty Ltd and contributors
+- What we use: the Sigma detection rules under `behaviors/sigma/**` and the
+  process-tree / command-line behaviour notes that accompany them.
+- What we changed: the upstream rules are copied into `rules/sigma/` and
+  converted to a single YAML intermediate format consumed by `src/`; the
+  detection logic is not altered. Every converted rule keeps its original
+  `title`, `id` and `description` fields so a reader can trace it back.
+- Pinned upstream commit: see `UPSTREAM.md`.
+
+## How to update
+
+1. Pull the upstream repository at a known commit.
+2. Note the commit SHA in `UPSTREAM.md`.
+3. Run `python src/convert.py --upstream <path> --out rules/sigma/`.
+4. Review the diff; upstream renames or retirements must be mirrored here.
