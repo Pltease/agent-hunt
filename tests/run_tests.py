@@ -549,6 +549,126 @@ def test_scanner_on_cloud_example() -> None:
     assert "Burst of EC2 DryRun Calls From One Identity" not in narrowed_titles
 
 
+def test_html_report() -> None:
+    from src.report import ReportMeta, render_html, sort_findings
+    from src.scanner import Finding
+
+    finding = Finding(
+        rule_id="r-1",
+        title="Example <script>alert(1)</script> & rule",
+        level="high",
+        tags=["attack.t1059"],
+        description="A <b>description</b>.",
+        source="test-source",
+        line_no=7,
+        fields={"cs-uri-stem": "/.env", "cs-user-agent": 'ua "quoted"'},
+        kind="base",
+    )
+    low = Finding(
+        rule_id="r-2",
+        title="Low priority",
+        level="low",
+        tags=[],
+        description="",
+        source="",
+        line_no=1,
+        fields={},
+    )
+    ordered = sort_findings([low, finding])
+    assert [f.rule_id for f in ordered] == ["r-1", "r-2"], "highest severity first"
+
+    document = render_html(
+        [finding, low],
+        ReportMeta(log_path="examples/x.log", log_format="nginx", events_scanned=3, window="10m"),
+    )
+    assert document.startswith("<!DOCTYPE html>")
+    assert "<title>agent-hunt report</title>" in document
+    assert "3 events scanned" in document
+    assert "2 finding(s)" in document
+    assert "window override: 10m" in document
+    # Escaping: raw tags must not survive; the escaped text must be present.
+    assert "<script>alert(1)</script>" not in document
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in document
+    assert "&lt;b&gt;description&lt;/b&gt;" in document
+    assert 'ua &quot;quoted&quot;' in document
+    # Self-contained: no external resources, no scripts.
+    lowered = document.lower()
+    assert "<script" not in lowered
+    assert "http://" not in lowered and "https://" not in lowered
+    assert "<link" not in lowered and "@import" not in lowered
+    assert "src=" not in lowered
+    assert "attack.t1059" in document
+
+    empty = render_html([], ReportMeta(events_scanned=0))
+    assert "No findings." in empty
+
+
+def test_scanner_html_flag(tmp_path: Path) -> None:
+    import contextlib
+    import io
+
+    from src.scanner import main
+
+    out = tmp_path / "report.html"
+    with contextlib.redirect_stdout(io.StringIO()):
+        code = main(
+            [
+                "--log",
+                str(REPO_ROOT / "examples" / "nginx-attack.log"),
+                "--format",
+                "nginx",
+                "--rules",
+                str(REPO_ROOT / "rules"),
+                "--html",
+                str(out),
+            ]
+        )
+    assert code == 0
+    assert out.is_file()
+    text = out.read_text(encoding="utf-8")
+    assert "<!DOCTYPE html>" in text
+    assert "Attack Agent Write Test on a Container Registry" in text
+    # --window is reflected in the report metadata
+    out2 = tmp_path / "report2.html"
+    with contextlib.redirect_stdout(io.StringIO()):
+        main(
+            [
+                "--log",
+                str(REPO_ROOT / "examples" / "nginx-attack.log"),
+                "--format",
+                "nginx",
+                "--rules",
+                str(REPO_ROOT / "rules"),
+                "--window",
+                "30s",
+                "--html",
+                str(out2),
+            ]
+        )
+    assert "window override: 30s" in out2.read_text(encoding="utf-8")
+
+
+def test_strict_conversion_fails_on_bad_rule(tmp_path: Path) -> None:
+    """The CI step turns any conversion failure into a non-zero exit."""
+    from src.convert import main as convert_main
+
+    upstream = tmp_path / "upstream"
+    out = tmp_path / "out"
+    report = tmp_path / "report.json"
+    # A rule the converter cannot faithfully express (unknown top-level key).
+    write_rule(upstream, "bad.yml", BASE_RULE + "\nnonsense_key: 1\n")
+
+    import contextlib
+    import io
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        strict_code = convert_main(["--upstream", str(upstream), "--out", str(out), "--report", str(report), "--strict"])
+        lenient_code = convert_main(["--upstream", str(upstream), "--out", str(out)])
+    assert strict_code == 1, "strict mode must exit non-zero when a rule fails"
+    assert lenient_code == 0, "without --strict a bad rule is reported, not fatal"
+    assert '"failed": 1' in report.read_text(encoding="utf-8")
+
+
 def main() -> int:
     # Sandboxed machines can block the OS temp directory; keep fixtures inside
     # the repository so the suite never depends on TMP being writable.
@@ -573,6 +693,9 @@ def main() -> int:
         check("correlation grouping and rounds", lambda: test_correlation_groups_and_rounds(tmp_path))
         check("value_count correlation", lambda: test_value_count_correlation(tmp_path))
         check("scanner on cloud example", test_scanner_on_cloud_example)
+        check("html report", test_html_report)
+        check("scanner --html flag", lambda: test_scanner_html_flag(tmp_path))
+        check("strict conversion fails on bad rule", lambda: test_strict_conversion_fails_on_bad_rule(tmp_path))
     finally:
         shutil.rmtree(tmp_path, ignore_errors=True)
 

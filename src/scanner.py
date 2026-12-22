@@ -1043,6 +1043,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="override the timespan of every correlation rule (e.g. 30s, 10m, 1h)",
     )
+    parser.add_argument(
+        "--html",
+        type=Path,
+        dest="html_out",
+        help="write a self-contained HTML report here",
+    )
     args = parser.parse_args(argv)
 
     window: float | None = None
@@ -1082,6 +1088,19 @@ def main(argv: list[str] | None = None) -> int:
                 indent=2,
             ),
             encoding="utf-8",
+        )
+    if args.html_out:
+        from src.report import ReportMeta, write_report
+
+        write_report(
+            args.html_out,
+            findings,
+            ReportMeta(
+                log_path=str(args.log),
+                log_format=args.format,
+                events_scanned=len(events),
+                window=args.window,
+            ),
         )
     return 0
 

@@ -10,7 +10,7 @@ list of findings.
 ```
 python -m src.scanner --log examples/nginx-attack.log --format nginx
 python -m src.scanner --log examples/events.jsonl --format jsonl --json findings.json
-python -m src.scanner --log examples/cloud-events.jsonl --format jsonl
+python -m src.scanner --log examples/cloud-events.jsonl --format jsonl --html report.html
 ```
 
 ## What works today
@@ -27,9 +27,14 @@ python -m src.scanner --log examples/cloud-events.jsonl --format jsonl
     event lines and time span that make it up.
   - `--window 30s|10m|1h` overrides the timespan of every correlation rule,
     so you can tune a rule without editing it.
-  - Output: readable text, plus `--json findings.json`
+  - Output: readable text, `--json findings.json`, or a self-contained
+    `--html report.html` (inline CSS, no JS, no CDN; opens offline).
+- `src/report.py` — renders the HTML report (`--html`).
 - `examples/` — four sample logs (clean, attack, process events, cloud
   events) used by the tests.
+- `CONTRIBUTING.md` — rule-conversion checklist and issue templates.
+- CI (`.github/workflows/ci.yml`) runs the test suite and a strict
+  re-conversion of the upstream rules.
 
 ```
 $ python -m src.scanner --log examples/nginx-attack.log --format nginx
@@ -88,7 +93,7 @@ that project; see `NOTICE` for exactly what was taken and what was changed.
 ```bash
 pip install -r requirements.txt
 python -m src.convert --upstream _upstream_sigma --out rules/sigma   # re-convert
-python tests/run_tests.py                                            # 16 checks
+python tests/run_tests.py                                            # 19 checks
 ```
 
 ## License

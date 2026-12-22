@@ -16,22 +16,22 @@
 - [x] Field modifiers: exact, contains, startswith, endswith, re, exists
 - [x] Inputs: nginx access log, JSON-lines events
 - [x] Output: text on stdout, `--json findings.json`
-- [x] Three sample logs under `examples/`: clean, attack, process events
-- [ ] publish the GitHub repository
+- [x] Four sample logs under `examples/`: clean, attack, process events, cloud events
+- [x] publish the GitHub repository
 
 ## v0.3 — sliding-window correlation (done)
 
 - [x] evaluate `kind: correlation` rules over a time window
 - [x] `--window` override so an analyst can tune `timespan` without editing rules
 
-## v0.4 — report and ergonomics
+## v0.4 — report and ergonomics (done)
 
-- [ ] `src/report.py`: self-contained HTML report (no CDN, no JS framework)
-- [ ] `python -m src.scanner --html report.html`
+- [x] `src/report.py`: self-contained HTML report (no CDN, no JS framework)
+- [x] `python -m src.scanner --html report.html`
 - [ ] README screenshots
 
-## v0.5 — contributions
+## v0.5 — contributions (done)
 
-- [ ] CONTRIBUTING.md with the rule-conversion checklist
-- [ ] CI: run `tests/run_tests.py` and fail on `--strict` conversion errors
-- [ ] Issue templates: false positive, missed detection, new framework
+- [x] CONTRIBUTING.md with the rule-conversion checklist
+- [x] CI: run `tests/run_tests.py` and fail on `--strict` conversion errors
+- [x] Issue templates: false positive, missed detection, new framework
